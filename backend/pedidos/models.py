@@ -86,6 +86,8 @@ class LineaPedido(models.Model):
     nombre_producto = models.CharField(max_length=150)
     cantidad = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
+    precio_adicional = models.DecimalField(max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)])
+    modificaciones = models.JSONField(default=list, blank=True)
     observacion = models.CharField(max_length=500, blank=True)
     vigente = models.BooleanField(default=True)
     creada_en = models.DateTimeField(auto_now_add=True)
@@ -101,7 +103,7 @@ class LineaPedido(models.Model):
 
     @property
     def total(self):
-        return self.cantidad * self.precio_unitario
+        return self.cantidad * (self.precio_unitario + self.precio_adicional)
 
     def delete(self, *args, **kwargs):
         raise PermissionDenied("Las líneas históricas se conservan.")

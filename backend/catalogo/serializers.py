@@ -1,6 +1,13 @@
 from rest_framework import serializers
 
-from .models import Categoria, EstacionPreparacion, ModalidadPreparacion, Producto
+from .models import Categoria, EstacionPreparacion, ModalidadPreparacion, OpcionPersonalizacion, Producto
+
+
+class OpcionPersonalizacionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OpcionPersonalizacion
+        fields = ("id", "nombre", "tipo", "precio_adicional", "habilitada_qr", "activa")
+        read_only_fields = ("id",)
 
 
 class EstacionPreparacionSerializer(serializers.ModelSerializer):
@@ -27,15 +34,17 @@ class ProductoSerializer(serializers.ModelSerializer):
     estaciones_detalle = serializers.SlugRelatedField(
         many=True, read_only=True, slug_field="codigo", source="estaciones"
     )
+    opciones = OpcionPersonalizacionSerializer(many=True, read_only=True)
 
     class Meta:
         model = Producto
         fields = (
-            "id", "categoria", "categoria_nombre", "nombre", "descripcion", "precio",
-            "disponible", "modalidad_preparacion", "estaciones", "estaciones_detalle",
-            "creado_en", "actualizado_en",
+            "id", "categoria", "categoria_nombre", "nombre", "descripcion",
+            "ingredientes", "descripcion_interna", "precio",
+            "disponible", "imagen_url", "modalidad_preparacion", "estaciones", "estaciones_detalle",
+            "opciones", "creado_en", "actualizado_en",
         )
-        read_only_fields = ("id", "categoria_nombre", "creado_en", "actualizado_en")
+        read_only_fields = ("id", "categoria_nombre", "imagen_url", "opciones", "creado_en", "actualizado_en")
 
     def validate_categoria(self, categoria):
         if not categoria.activa:

@@ -29,17 +29,30 @@ export type Categoria = {
 
 export type Estacion = { id: number; codigo: "COCINA" | "BARRA"; nombre: string; activa: boolean };
 
+export type OpcionPersonalizacion = {
+  id: number;
+  nombre: string;
+  tipo: "MODIFICACION" | "ADICIONAL";
+  precio_adicional: string;
+  habilitada_qr: boolean;
+  activa: boolean;
+};
+
 export type Producto = {
   id: number;
   categoria: number;
   categoria_nombre: string;
   nombre: string;
   descripcion: string;
+  ingredientes: string;
+  descripcion_interna: string;
   precio: string;
   disponible: boolean;
+  imagen_url: string;
   modalidad_preparacion: "SIN_PREPARACION" | "POR_ESTACION" | null;
   estaciones: number[];
   estaciones_detalle: string[];
+  opciones: OpcionPersonalizacion[];
 };
 
 export type Mesa = {
@@ -67,6 +80,8 @@ export type LineaPedido = {
   nombre_producto: string;
   cantidad: number;
   precio_unitario: string;
+  precio_adicional: string;
+  modificaciones: string[];
   observacion: string;
   total: string;
 };
@@ -92,7 +107,7 @@ export type Comanda = {
   estacion: number;
   estacion_codigo: "COCINA" | "BARRA";
   estado: "PENDIENTE" | "EN_PREPARACION" | "LISTA" | "ENTREGADA" | "ANULADA";
-  items: Array<{ id: number; nombre_producto: string; cantidad: number; observacion: string }>;
+  items: Array<{ id: number; nombre_producto: string; cantidad: number; modificaciones: string[]; observacion: string }>;
   creada_en: string;
 };
 

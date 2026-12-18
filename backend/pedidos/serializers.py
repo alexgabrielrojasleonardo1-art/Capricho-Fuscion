@@ -11,6 +11,9 @@ class LineaPedidoInputSerializer(serializers.Serializer):
     producto = serializers.PrimaryKeyRelatedField(queryset=Producto.objects.all())
     cantidad = serializers.IntegerField(min_value=1)
     observacion = serializers.CharField(max_length=500, required=False, allow_blank=True)
+    opciones_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1), required=False, default=list
+    )
 
 
 class PedidoCreateSerializer(serializers.Serializer):
@@ -24,7 +27,10 @@ class LineaPedidoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = LineaPedido
-        fields = ("id", "producto", "nombre_producto", "cantidad", "precio_unitario", "observacion", "total")
+        fields = (
+            "id", "producto", "nombre_producto", "cantidad",
+            "precio_unitario", "precio_adicional", "modificaciones", "observacion", "total",
+        )
         read_only_fields = fields
 
 

@@ -6,7 +6,7 @@ from .models import Comanda, ComandaItem
 class ComandaItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = ComandaItem
-        fields = ("id", "linea_pedido", "nombre_producto", "cantidad", "observacion", "creada_en")
+        fields = ("id", "linea_pedido", "nombre_producto", "cantidad", "modificaciones", "observacion", "creada_en")
         read_only_fields = fields
 
 

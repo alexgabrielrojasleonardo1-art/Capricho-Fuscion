@@ -1,5 +1,6 @@
 """Operaciones transaccionales de pedidos; nunca se confía en precios del cliente."""
 
+from decimal import Decimal
 import hashlib
 import json
 
@@ -34,9 +35,10 @@ def _huella(atencion_id, lineas, observacion):
         "observacion": observacion,
         "lineas": sorted([
             {"producto": int(x["producto"].pk), "cantidad": int(x["cantidad"]),
-             "observacion": x.get("observacion", "")}
+             "observacion": x.get("observacion", ""),
+             "opciones_ids": sorted(int(oid) for oid in x.get("opciones_ids", []))}
             for x in lineas
-        ], key=lambda x: (x["producto"], x["cantidad"], x["observacion"])),
+        ], key=lambda x: (x["producto"], x["cantidad"], x["observacion"], tuple(x["opciones_ids"]))),
     }
     return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
 
@@ -69,12 +71,28 @@ def _validar_lineas(lineas):
 
 def _crear_lineas(pedido, lineas):
     for producto, entrada in _validar_lineas(lineas):
+        opciones_ids = sorted(set(entrada.get("opciones_ids") or []))
+        modificaciones = []
+        precio_adicional = Decimal("0.00")
+        if opciones_ids:
+            opciones = {
+                op.pk: op
+                for op in producto.opciones.filter(pk__in=opciones_ids, activa=True)
+            }
+            if len(opciones) != len(opciones_ids):
+                raise ValidationError({"lineas": f"Alguna opción seleccionada no pertenece al producto {producto.nombre} o está inactiva."})
+            for oid in opciones_ids:
+                op = opciones[oid]
+                modificaciones.append(op.nombre)
+                precio_adicional += op.precio_adicional
         LineaPedido.objects.create(
             pedido=pedido,
             producto=producto,
             nombre_producto=producto.nombre,
             cantidad=entrada["cantidad"],
             precio_unitario=producto.precio,
+            precio_adicional=precio_adicional,
+            modificaciones=modificaciones,
             observacion=entrada.get("observacion", ""),
         )
 

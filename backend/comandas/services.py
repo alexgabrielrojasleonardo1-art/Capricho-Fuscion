@@ -78,7 +78,7 @@ def generar_comandas(pedido_id, *, actor=None):
             ComandaItem.objects.bulk_create([
                 ComandaItem(
                     comanda=comanda, linea_pedido=linea, nombre_producto=linea.nombre_producto,
-                    cantidad=linea.cantidad, observacion=linea.observacion,
+                    cantidad=linea.cantidad, modificaciones=linea.modificaciones, observacion=linea.observacion,
                 )
                 for linea in grupos[estacion]
             ])

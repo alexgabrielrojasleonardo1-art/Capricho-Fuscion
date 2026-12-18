@@ -224,3 +224,83 @@ class PedidoAPITests(TestCase):
         self.assertEqual(pedido.estado, EstadoPedido.CONFIRMADO)
         self.assertEqual(pedido.comandas.count(), 1)
         self.assertEqual(pedido.comandas.get().estacion.codigo, "COCINA")
+
+
+class PersonalizacionPedidosTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from django.core.management import call_command
+
+        Usuario = get_user_model()
+
+        call_command("seed_roles")
+        call_command("seed_role_permissions")
+        self.client = APIClient()
+        self.superuser = Usuario.objects.create_superuser("admin_pers", "ap@capricho.local", "AdminPass123!")
+        self.mozo = Usuario.objects.create_user("mozo_pers", "mp@capricho.local", "MozoPass123!")
+        UsuarioRol.asignar(actor=self.superuser, usuario=self.mozo, rol=Rol.objects.get(codigo=CodigoRol.MOZO))
+        self.mesa = Mesa.objects.create(numero=901, capacidad=4, estado=EstadoMesa.OCUPADA, mozo_asignado=self.mozo)
+        self.atencion = Atencion.objects.create(
+            mesa=self.mesa, mozo=self.mozo, iniciada_por=self.mozo, estado=EstadoAtencion.ABIERTA,
+        )
+        self.cocina = EstacionPreparacion.objects.get_or_create(codigo="COCINA", defaults={"nombre": "Cocina"})[0]
+        self.barra = EstacionPreparacion.objects.get_or_create(codigo="BARRA", defaults={"nombre": "Barra"})[0]
+        self.cat = Categoria.objects.create(nombre="Hamburguesas y Bebidas")
+        self.hamburguesa = Producto.objects.create(
+            categoria=self.cat,
+            nombre="Hamburguesa Clásica",
+            descripcion="Carne a la parrilla",
+            ingredientes="Carne, lechuga, tomate, queso",
+            descripcion_interna="Cocinar 4 min por lado",
+            precio="20.00",
+            modalidad_preparacion=ModalidadPreparacion.POR_ESTACION,
+        )
+        self.hamburguesa.estaciones.set([self.cocina])
+        self.bebida = Producto.objects.create(
+            categoria=self.cat,
+            nombre="Limonada",
+            precio="8.00",
+            modalidad_preparacion=ModalidadPreparacion.POR_ESTACION,
+        )
+        self.bebida.estaciones.set([self.barra])
+
+        from catalogo.models import OpcionPersonalizacion, TipoOpcionPersonalizacion
+        self.sin_lechuga = OpcionPersonalizacion.objects.create(producto=self.hamburguesa, nombre="Sin lechuga")
+        self.sin_tomate = OpcionPersonalizacion.objects.create(producto=self.hamburguesa, nombre="Sin tomate")
+        self.queso_extra = OpcionPersonalizacion.objects.create(
+            producto=self.hamburguesa, nombre="Queso extra", tipo=TipoOpcionPersonalizacion.ADICIONAL, precio_adicional="3.50"
+        )
+        self.sin_hielo = OpcionPersonalizacion.objects.create(producto=self.bebida, nombre="Sin hielo")
+
+    def test_dos_hamburguesas_con_personalizaciones_distintas_y_bebida_a_barra(self):
+        self.client.force_authenticate(self.mozo)
+        res = self.client.post("/api/pedidos/", {
+            "atencion": self.atencion.pk,
+            "lineas": [
+                {"producto": self.hamburguesa.pk, "cantidad": 1, "opciones_ids": [self.sin_lechuga.pk], "observacion": "Salsas aparte"},
+                {"producto": self.hamburguesa.pk, "cantidad": 1, "opciones_ids": [self.sin_tomate.pk, self.queso_extra.pk], "observacion": "Bien cocida"},
+                {"producto": self.bebida.pk, "cantidad": 1, "opciones_ids": [self.sin_hielo.pk]},
+            ],
+        }, format="json", HTTP_IDEMPOTENCY_KEY=str(uuid.uuid4()))
+        self.assertEqual(res.status_code, 201, res.data)
+        self.assertEqual(res.data["total"], "51.50")  # 20 + (20 + 3.50) + 8
+        pedido = Pedido.objects.get(pk=res.data["id"])
+        comanda_cocina = pedido.comandas.get(estacion=self.cocina)
+        comanda_barra = pedido.comandas.get(estacion=self.barra)
+        items_cocina = list(comanda_cocina.items.order_by("pk"))
+        self.assertEqual(len(items_cocina), 2)
+        self.assertEqual(items_cocina[0].modificaciones, ["Sin lechuga"])
+        self.assertEqual(items_cocina[0].observacion, "Salsas aparte")
+        self.assertEqual(sorted(items_cocina[1].modificaciones), ["Queso extra", "Sin tomate"])
+        self.assertEqual(items_cocina[1].observacion, "Bien cocida")
+        item_barra = comanda_barra.items.get()
+        self.assertEqual(item_barra.modificaciones, ["Sin hielo"])
+
+    def test_carta_qr_no_expone_descripcion_interna(self):
+        res = APIClient().get(f"/api/qr/mesas/{self.mesa.qr_token}/menu/")
+        self.assertEqual(res.status_code, 200)
+        productos = res.data["categorias"][0]["productos"]
+        hamb = next(p for p in productos if p["id"] == self.hamburguesa.pk)
+        self.assertNotIn("descripcion_interna", hamb)
+        self.assertIn("ingredientes", hamb)
+        self.assertGreaterEqual(len(hamb["opciones"]), 1)

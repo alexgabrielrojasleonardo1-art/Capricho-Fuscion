@@ -27,6 +27,40 @@ class EstacionPreparacion(models.Model):
         return self.nombre
 
 
+class TipoOpcionPersonalizacion(models.TextChoices):
+    MODIFICACION = "MODIFICACION", "Modificación sin costo"
+    ADICIONAL = "ADICIONAL", "Adicional con costo"
+
+
+class OpcionPersonalizacion(models.Model):
+    producto = models.ForeignKey("catalogo.Producto", on_delete=models.CASCADE, related_name="opciones")
+    nombre = models.CharField(max_length=120)
+    tipo = models.CharField(
+        max_length=20,
+        choices=TipoOpcionPersonalizacion.choices,
+        default=TipoOpcionPersonalizacion.MODIFICACION,
+    )
+    precio_adicional = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        validators=[MinValueValidator(0)],
+    )
+    habilitada_qr = models.BooleanField(default=True)
+    activa = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ("tipo", "nombre", "pk")
+        constraints = [
+            models.UniqueConstraint(fields=("producto", "nombre"), name="uniq_opcion_producto_nombre"),
+        ]
+        verbose_name = "opción de personalización"
+        verbose_name_plural = "opciones de personalización"
+
+    def __str__(self):
+        return f"{self.producto.nombre}: {self.nombre}"
+
+
 class Categoria(models.Model):
     nombre = models.CharField(max_length=100, unique=True)
     descripcion = models.TextField(blank=True)
@@ -43,12 +77,49 @@ class Categoria(models.Model):
         return self.nombre
 
 
+class TipoOpcionPersonalizacion(models.TextChoices):
+    MODIFICACION = "MODIFICACION", "Modificación sin costo"
+    ADICIONAL = "ADICIONAL", "Adicional con costo"
+
+
+class OpcionPersonalizacion(models.Model):
+    producto = models.ForeignKey("catalogo.Producto", on_delete=models.CASCADE, related_name="opciones")
+    nombre = models.CharField(max_length=120)
+    tipo = models.CharField(
+        max_length=20,
+        choices=TipoOpcionPersonalizacion.choices,
+        default=TipoOpcionPersonalizacion.MODIFICACION,
+    )
+    precio_adicional = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        validators=[MinValueValidator(0)],
+    )
+    habilitada_qr = models.BooleanField(default=True)
+    activa = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ("tipo", "nombre", "pk")
+        constraints = [
+            models.UniqueConstraint(fields=("producto", "nombre"), name="uniq_opcion_producto_nombre"),
+        ]
+        verbose_name = "opción de personalización"
+        verbose_name_plural = "opciones de personalización"
+
+    def __str__(self):
+        return f"{self.producto.nombre}: {self.nombre}"
+
+
 class Producto(models.Model):
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT, related_name="productos")
     nombre = models.CharField(max_length=150)
     descripcion = models.TextField(blank=True)
+    ingredientes = models.TextField(blank=True, default="")
+    descripcion_interna = models.TextField(blank=True, default="")
     precio = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     disponible = models.BooleanField(default=True)
+    imagen_url = models.URLField(max_length=500, blank=True, default="")
     modalidad_preparacion = models.CharField(
         max_length=20,
         choices=ModalidadPreparacion.choices,
@@ -72,3 +143,37 @@ class Producto(models.Model):
 
     def __str__(self):
         return self.nombre
+
+
+class TipoOpcionPersonalizacion(models.TextChoices):
+    MODIFICACION = "MODIFICACION", "Modificación sin costo"
+    ADICIONAL = "ADICIONAL", "Adicional con costo"
+
+
+class OpcionPersonalizacion(models.Model):
+    producto = models.ForeignKey("catalogo.Producto", on_delete=models.CASCADE, related_name="opciones")
+    nombre = models.CharField(max_length=120)
+    tipo = models.CharField(
+        max_length=20,
+        choices=TipoOpcionPersonalizacion.choices,
+        default=TipoOpcionPersonalizacion.MODIFICACION,
+    )
+    precio_adicional = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        validators=[MinValueValidator(0)],
+    )
+    habilitada_qr = models.BooleanField(default=True)
+    activa = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ("tipo", "nombre", "pk")
+        constraints = [
+            models.UniqueConstraint(fields=("producto", "nombre"), name="uniq_opcion_producto_nombre"),
+        ]
+        verbose_name = "opción de personalización"
+        verbose_name_plural = "opciones de personalización"
+
+    def __str__(self):
+        return f"{self.producto.nombre}: {self.nombre}"

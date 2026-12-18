@@ -142,3 +142,63 @@ class CatalogoAPITests(TestCase):
             "/api/catalogo/categorias/", {"nombre": "cajero-no-escritura"}, format="json"
         )
         self.assertEqual(response.status_code, 403)
+
+
+class ProductoImagenAPITests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from django.core.management import call_command
+        from .models import ModalidadPreparacion
+
+        Usuario = get_user_model()
+
+        call_command("seed_roles")
+        call_command("seed_role_permissions")
+        self.client = APIClient()
+        self.superuser = Usuario.objects.create_superuser("admin_img", "admin_img@capricho.local", "AdminPass123!")
+        self.supervisor = Usuario.objects.create_user("sup_img", "sup_img@capricho.local", "SupPass123!")
+        UsuarioRol.asignar(actor=self.superuser, usuario=self.supervisor, rol=Rol.objects.get(codigo=CodigoRol.SUPERVISOR))
+        self.categoria = Categoria.objects.create(nombre="Bebidas")
+        self.producto = Producto.objects.create(
+            categoria=self.categoria,
+            nombre="Chicha Morada",
+            precio="8.00",
+            modalidad_preparacion=ModalidadPreparacion.SIN_PREPARACION,
+        )
+
+    def test_subir_reemplazar_y_quitar_imagen_producto(self):
+        from unittest.mock import patch
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        self.client.force_authenticate(self.supervisor)
+        img1 = SimpleUploadedFile("chicha.jpg", b"fake-jpeg-bytes", content_type="image/jpeg")
+        with patch("catalogo.views.upload_product_image", return_value="https://example.supabase.co/storage/v1/object/public/productos/a.jpg"):
+            res_up = self.client.post(f"/api/catalogo/productos/{self.producto.pk}/imagen/", {"imagen": img1}, format="multipart")
+        self.assertEqual(res_up.status_code, 200)
+        self.assertEqual(res_up.data["imagen_url"], "https://example.supabase.co/storage/v1/object/public/productos/a.jpg")
+
+        img2 = SimpleUploadedFile("chicha2.webp", b"fake-webp-bytes", content_type="image/webp")
+        with patch("catalogo.views.upload_product_image", return_value="https://example.supabase.co/storage/v1/object/public/productos/b.webp"), \
+             patch("catalogo.views.delete_product_image") as mock_del:
+            res_rep = self.client.post(f"/api/catalogo/productos/{self.producto.pk}/imagen/", {"imagen": img2}, format="multipart")
+        self.assertEqual(res_rep.status_code, 200)
+        self.assertEqual(res_rep.data["imagen_url"], "https://example.supabase.co/storage/v1/object/public/productos/b.webp")
+        mock_del.assert_called_once_with("https://example.supabase.co/storage/v1/object/public/productos/a.jpg")
+
+        with patch("catalogo.views.delete_product_image") as mock_del:
+            res_del = self.client.delete(f"/api/catalogo/productos/{self.producto.pk}/imagen/")
+        self.assertEqual(res_del.status_code, 200)
+        self.assertEqual(res_del.data["imagen_url"], "")
+        mock_del.assert_called_once_with("https://example.supabase.co/storage/v1/object/public/productos/b.webp")
+
+    def test_rechaza_formato_invalido_y_supera_5mb(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        self.client.force_authenticate(self.supervisor)
+        bad_ext = SimpleUploadedFile("script.txt", b"hello", content_type="text/plain")
+        res_ext = self.client.post(f"/api/catalogo/productos/{self.producto.pk}/imagen/", {"imagen": bad_ext}, format="multipart")
+        self.assertEqual(res_ext.status_code, 400)
+
+        too_big = SimpleUploadedFile("big.png", b"x" * (5 * 1024 * 1024 + 1), content_type="image/png")
+        res_big = self.client.post(f"/api/catalogo/productos/{self.producto.pk}/imagen/", {"imagen": too_big}, format="multipart")
+        self.assertEqual(res_big.status_code, 400)

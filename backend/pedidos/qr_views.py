@@ -23,8 +23,14 @@ class QROrderInputSerializer(serializers.Serializer):
 
 QRMenuProductSchema = inline_serializer(name="QRMenuProduct", fields={
     "id": serializers.IntegerField(), "nombre": serializers.CharField(),
-    "descripcion": serializers.CharField(), "precio": serializers.DecimalField(max_digits=10, decimal_places=2),
+    "descripcion": serializers.CharField(), "ingredientes": serializers.CharField(),
+    "precio": serializers.DecimalField(max_digits=10, decimal_places=2),
+    "imagen_url": serializers.CharField(),
     "modalidad_preparacion": serializers.CharField(allow_null=True),
+    "opciones": serializers.ListField(child=inline_serializer(name="QRMenuOption", fields={
+        "id": serializers.IntegerField(), "nombre": serializers.CharField(),
+        "tipo": serializers.CharField(), "precio_adicional": serializers.DecimalField(max_digits=10, decimal_places=2),
+    })),
 })
 QRMenuSchema = inline_serializer(name="QRMenu", fields={
     "mesa": inline_serializer(name="QRMenuTable", fields={
@@ -69,8 +75,16 @@ class QRMenuView(APIView):
                     "id": product.pk,
                     "nombre": product.nombre,
                     "descripcion": product.descripcion,
+                    "ingredientes": product.ingredientes,
                     "precio": str(product.precio),
+                    "imagen_url": product.imagen_url,
                     "modalidad_preparacion": product.modalidad_preparacion,
+                    "opciones": [{
+                        "id": op.pk,
+                        "nombre": op.nombre,
+                        "tipo": op.tipo,
+                        "precio_adicional": str(op.precio_adicional),
+                    } for op in product.opciones.filter(activa=True, habilitada_qr=True)],
                 } for product in category.productos.filter(disponible=True).exclude(
                     modalidad_preparacion__isnull=True
                 ).order_by("nombre")],

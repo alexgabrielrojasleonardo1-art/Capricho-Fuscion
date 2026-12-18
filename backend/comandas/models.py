@@ -54,6 +54,7 @@ class ComandaItem(models.Model):
     linea_pedido = models.ForeignKey(LineaPedido, on_delete=models.PROTECT, related_name="items_comanda")
     nombre_producto = models.CharField(max_length=150)
     cantidad = models.PositiveIntegerField()
+    modificaciones = models.JSONField(default=list, blank=True)
     observacion = models.CharField(max_length=500, blank=True)
     creada_en = models.DateTimeField(auto_now_add=True)
 
