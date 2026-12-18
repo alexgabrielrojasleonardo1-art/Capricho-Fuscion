@@ -122,13 +122,18 @@ describe("Mobile App (Mozo y Estaciones)", () => {
     await fireEvent.press(screen.getByText("Iniciar sesión"));
     await waitFor(() => expect(screen.getByText("Hola, Luis")).toBeTruthy());
 
+    await waitFor(() => expect(screen.getByText("Tomar pedido")).toBeTruthy());
+    await fireEvent.press(screen.getByText("Tomar pedido"));
     await waitFor(() => expect(screen.getByText("Clásica")).toBeTruthy());
-    await fireEvent.press(screen.getAllByText("Mesa 1")[1]);
-    await fireEvent.press(screen.getByText("+"));
+    await fireEvent.press(screen.getByText("Clásica"));
     await waitFor(() => expect(screen.getByText("Sin lechuga")).toBeTruthy());
     await fireEvent.press(screen.getByText("Sin lechuga"));
-    await fireEvent.changeText(screen.getByPlaceholderText("Observación"), "Salsas aparte");
-    await fireEvent.press(screen.getByText("Enviar pedido"));
+    await fireEvent.changeText(screen.getByPlaceholderText(/Observaciones/i), "Salsas aparte");
+    await fireEvent.press(screen.getByText("Agregar al carrito"));
+    await waitFor(() => expect(screen.getByText("Ver carrito")).toBeTruthy());
+    await fireEvent.press(screen.getByText("Ver carrito"));
+    await waitFor(() => expect(screen.getByText("Confirmar pedido")).toBeTruthy());
+    await fireEvent.press(screen.getByText("Confirmar pedido"));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/pedidos\/$/), expect.objectContaining({ method: "POST" })));
   }, 15000);
 
@@ -141,7 +146,7 @@ describe("Mobile App (Mozo y Estaciones)", () => {
     await fireEvent.press(screen.getByText("Iniciar sesión"));
     await waitFor(() => expect(screen.getByText("Hola, Luis")).toBeTruthy());
 
-    await fireEvent.press(screen.getByText("Pedidos"));
+    await fireEvent.press(screen.getByText(/^Pedidos/));
     await waitFor(() => expect(screen.getByText("Aprobar QR")).toBeTruthy());
     await fireEvent.press(screen.getByText("Aprobar QR"));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("/pedidos/77/aprobar/"), expect.anything()));
