@@ -53,13 +53,15 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}, retry 
   if (access) headers.set("Authorization", `Bearer ${access}`);
 
   let response: Response;
+  const url = `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
   try {
-    response = await fetch(`${API_BASE}${path.startsWith("/") ? path : `/${path}`}`, {
+    response = await fetch(url, {
       ...init,
       headers,
     });
-  } catch {
-    throw new Error("No se pudo conectar con el backend. Verifica que Django esté iniciado.");
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    throw new Error(`No se pudo conectar con el backend (${url}): ${detail}`);
   }
 
   if (response.status === 401 && retry && access && !path.includes("/auth/token")) {
