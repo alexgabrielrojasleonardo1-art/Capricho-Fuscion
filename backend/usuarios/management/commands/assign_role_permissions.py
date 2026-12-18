@@ -14,40 +14,16 @@ READ_ONLY_APPS = ALL_FUNCTIONAL_APPS | {"auditoria"}
 # Aplicación y tipo de acción permitidos para cada rol. Los códigos concretos
 # se pasan al comando solo cuando existan permisos Django de modelos reales.
 ROLE_POLICY = {
-    CodigoRol.PROPIETARIO: {
-        **{app: ALL_OPERATIONAL_ACTIONS for app in ALL_FUNCTIONAL_APPS},
-        "usuarios": {"view", "add", "change", "assign"},
-        "auditoria": {"view"},
-    },
-    CodigoRol.GERENTE: {
-        **{app: ALL_OPERATIONAL_ACTIONS for app in ALL_FUNCTIONAL_APPS},
-        "usuarios": {"view", "add", "change", "assign"},
-        "auditoria": {"view"},
-    },
     CodigoRol.SUPERVISOR: {
-        "catalogo": {"view"},
-        "operacion": {"view", "add", "change"},
-        "pedidos": {"view", "add", "change", "cancel", "deliver"},
-        "comandas": {"view", "advance", "deliver"},
-        "caja": {"view"},
+        **{app: ALL_OPERATIONAL_ACTIONS for app in ALL_FUNCTIONAL_APPS},
+        "usuarios": {"view", "add", "change", "assign"},
         "auditoria": {"view"},
     },
     CodigoRol.CAJERO: {
         "catalogo": {"view"},
-        # Cajero consulta consumos desde Caja; no modifica pedidos desde el API general.
         "pedidos": {"view"},
         "caja": {"view", "add", "change", "cancel", "manage"},
     },
-    CodigoRol.ALMACENERO: {
-        "catalogo": {"view"},
-        "operacion": {"view", "add", "change"},
-    },
-    CodigoRol.COMPRAS: {
-        "catalogo": {"view"},
-        "operacion": {"view", "add", "change", "cancel", "manage"},
-    },
-    CodigoRol.CONTADOR: {app: {"view"} for app in READ_ONLY_APPS},
-    CodigoRol.AUDITOR: {app: {"view"} for app in READ_ONLY_APPS},
     CodigoRol.MOZO: {
         "catalogo": {"view"},
         "operacion": {"view", "start"},
@@ -59,8 +35,7 @@ ROLE_POLICY = {
 }
 
 ROLE_ASSIGNMENT_PERMISSIONS = {
-    CodigoRol.PROPIETARIO,
-    CodigoRol.GERENTE,
+    CodigoRol.SUPERVISOR,
 }
 
 
@@ -83,7 +58,7 @@ class Command(BaseCommand):
         if app_label == "usuarios" and codename in {"assign_user_roles", "view_all_user_roles"}:
             if role_code in ROLE_ASSIGNMENT_PERMISSIONS:
                 return
-            raise CommandError("Solo Propietario y Gerente pueden recibir permisos de asignación de roles.")
+            raise CommandError("Solo Supervisor puede recibir permisos de asignación de roles.")
 
         if app_label == "comandas" and role_code in {CodigoRol.COCINA, CodigoRol.BARRA}:
             if codename not in {"view_comanda", "advance_comanda"}:

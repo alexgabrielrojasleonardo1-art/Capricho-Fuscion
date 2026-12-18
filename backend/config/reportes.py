@@ -16,12 +16,8 @@ from pedidos.models import EstadoPedido, LineaPedido, Pedido
 from usuarios.models import CodigoRol
 
 REPORT_ROLES = {
-    CodigoRol.PROPIETARIO,
-    CodigoRol.GERENTE,
     CodigoRol.SUPERVISOR,
     CodigoRol.CAJERO,
-    CodigoRol.CONTADOR,
-    CodigoRol.AUDITOR,
 }
 
 

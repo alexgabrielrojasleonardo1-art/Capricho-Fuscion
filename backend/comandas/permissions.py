@@ -4,12 +4,11 @@ from usuarios.permissions import RoleModelPermissions
 
 class ComandaPermissions(RoleModelPermissions):
     READ_ROLES = {
-        CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.SUPERVISOR,
+        CodigoRol.SUPERVISOR,
         CodigoRol.MOZO, CodigoRol.COCINA, CodigoRol.BARRA,
     }
-    PREPARATION_ROLES = {CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.SUPERVISOR,
-                         CodigoRol.COCINA, CodigoRol.BARRA}
-    DELIVERY_ROLES = {CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.SUPERVISOR, CodigoRol.MOZO}
+    PREPARATION_ROLES = {CodigoRol.SUPERVISOR, CodigoRol.COCINA, CodigoRol.BARRA}
+    DELIVERY_ROLES = {CodigoRol.SUPERVISOR, CodigoRol.MOZO}
 
     @staticmethod
     def _roles(user):

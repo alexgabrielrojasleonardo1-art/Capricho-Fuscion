@@ -21,7 +21,7 @@ const emptyProduct: ProductForm = {
 
 export function CatalogPage() {
   const { hasAnyRole } = useAuth();
-  const canManage = hasAnyRole("propietario", "gerente");
+  const canManage = hasAnyRole("supervisor");
   const [categories, setCategories] = useState<Categoria[]>([]);
   const [products, setProducts] = useState<Producto[]>([]);
   const [stations, setStations] = useState<Estacion[]>([]);

@@ -14,7 +14,7 @@ class ComandaConsumer(AsyncJsonWebsocketConsumer):
             return
         roles = await self._active_roles()
         if not roles or not roles.intersection({
-            CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.SUPERVISOR,
+            CodigoRol.SUPERVISOR,
             CodigoRol.MOZO, CodigoRol.COCINA, CodigoRol.BARRA,
         }):
             await self.close(code=4403)
@@ -24,7 +24,7 @@ class ComandaConsumer(AsyncJsonWebsocketConsumer):
             return
 
         self.groups = []
-        if roles.intersection({CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.SUPERVISOR}):
+        if CodigoRol.SUPERVISOR in roles:
             self.groups.append("comandas.supervisores")
         if CodigoRol.COCINA in roles:
             self.groups.append("comandas.estacion.cocina")

@@ -11,7 +11,7 @@ from rest_framework.response import Response
 
 from auditoria.services import registrar_evento
 
-from .models import Rol, UsuarioRol
+from .models import CodigoRol, Rol, UsuarioRol
 from .permissions import RoleModelPermissions
 from .serializers import (
     AsignarRolInputSerializer,
@@ -25,7 +25,7 @@ Usuario = get_user_model()
 
 
 class RolViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Rol.objects.all().order_by("codigo")
+    queryset = Rol.objects.filter(codigo__in=CodigoRol.values).order_by("codigo")
     serializer_class = RolSerializer
     permission_classes = (IsAuthenticated, RoleModelPermissions)
 

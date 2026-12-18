@@ -4,10 +4,10 @@ from usuarios.permissions import RoleModelPermissions
 
 class CajaPermissions(RoleModelPermissions):
     READ_ROLES = {
-        CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.SUPERVISOR,
-        CodigoRol.CAJERO, CodigoRol.CONTADOR, CodigoRol.AUDITOR,
+        CodigoRol.SUPERVISOR,
+        CodigoRol.CAJERO,
     }
-    WRITE_ROLES = {CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.CAJERO}
+    WRITE_ROLES = {CodigoRol.SUPERVISOR, CodigoRol.CAJERO}
 
     @staticmethod
     def roles(user):

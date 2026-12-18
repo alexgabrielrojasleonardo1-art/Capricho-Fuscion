@@ -30,9 +30,6 @@ class PedidoAPITests(TestCase):
             content_type__app_label="comandas", codename__in=("view_comanda", "deliver_comanda")
         ))
         self._role(self.cajero, CodigoRol.CAJERO, "view_pedido", "add_pedido", "change_pedido", "cancel_pedido")
-        read_write = ("view_pedido", "add_pedido", "change_pedido", "cancel_pedido")
-        self._role(self.contador, CodigoRol.CONTADOR, *read_write)
-        self._role(self.auditor, CodigoRol.AUDITOR, *read_write)
 
         self.mesa = Mesa.objects.create(numero=801, capacidad=4, estado=EstadoMesa.OCUPADA, mozo_asignado=self.mozo)
         self.atencion = Atencion.objects.create(

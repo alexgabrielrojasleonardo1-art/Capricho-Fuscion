@@ -19,13 +19,13 @@ import { ReportesPage } from "./pages/ReportesPage";
 
 const links = [
   { to: "/", label: "Resumen", icon: LayoutDashboard, roles: [] },
-  { to: "/catalogo", label: "Catálogo", icon: BookOpen, roles: ["propietario", "gerente", "supervisor", "cajero", "almacenero", "compras", "contador", "auditor", "mozo"] },
-  { to: "/mesas", label: "Mesas y atención", icon: Utensils, roles: ["propietario", "gerente", "supervisor", "mozo", "contador", "auditor"] },
-  { to: "/pedidos", label: "Pedidos", icon: ClipboardList, roles: ["propietario", "gerente", "supervisor", "mozo", "cajero", "contador", "auditor"] },
-  { to: "/comandas", label: "Cocina y barra", icon: ChefHat, roles: ["propietario", "gerente", "supervisor", "mozo", "cocina", "barra"] },
-  { to: "/caja", label: "Caja y pagos", icon: Wallet, roles: ["propietario", "gerente", "supervisor", "cajero", "contador", "auditor"] },
-  { to: "/reportes", label: "Reportes", icon: BarChart3, roles: ["propietario", "gerente", "supervisor", "cajero", "contador", "auditor"] },
-  { to: "/usuarios", label: "Usuarios y roles", icon: Shield, roles: ["propietario", "gerente"] },
+  { to: "/catalogo", label: "Catálogo", icon: BookOpen, roles: ["supervisor", "cajero", "mozo"] },
+  { to: "/mesas", label: "Mesas y atención", icon: Utensils, roles: ["supervisor", "mozo"] },
+  { to: "/pedidos", label: "Pedidos", icon: ClipboardList, roles: ["supervisor", "mozo", "cajero"] },
+  { to: "/comandas", label: "Cocina y barra", icon: ChefHat, roles: ["supervisor", "mozo", "cocina", "barra"] },
+  { to: "/caja", label: "Caja y pagos", icon: Wallet, roles: ["supervisor", "cajero"] },
+  { to: "/reportes", label: "Reportes", icon: BarChart3, roles: ["supervisor", "cajero"] },
+  { to: "/usuarios", label: "Usuarios y roles", icon: Shield, roles: ["supervisor"] },
 ];
 
 function AppRoutes() {
@@ -35,13 +35,13 @@ function AppRoutes() {
         <Route path="/login" element={<LoginPage />} />
         <Route element={<ProtectedShell />}>
           <Route index element={<DashboardPage />} />
-          <Route path="catalogo" element={<RoleRoute roles={["propietario", "gerente", "supervisor", "cajero", "almacenero", "compras", "contador", "auditor", "mozo"]}><CatalogPage /></RoleRoute>} />
-          <Route path="mesas" element={<RoleRoute roles={["propietario", "gerente", "supervisor", "mozo", "contador", "auditor"]}><MesasPage /></RoleRoute>} />
-          <Route path="pedidos" element={<RoleRoute roles={["propietario", "gerente", "supervisor", "mozo", "cajero", "contador", "auditor"]}><PedidosPage /></RoleRoute>} />
-          <Route path="comandas" element={<RoleRoute roles={["propietario", "gerente", "supervisor", "mozo", "cocina", "barra"]}><ComandasPage /></RoleRoute>} />
-          <Route path="caja" element={<RoleRoute roles={["propietario", "gerente", "supervisor", "cajero", "contador", "auditor"]}><CajaPage /></RoleRoute>} />
-          <Route path="reportes" element={<RoleRoute roles={["propietario", "gerente", "supervisor", "cajero", "contador", "auditor"]}><ReportesPage /></RoleRoute>} />
-          <Route path="usuarios" element={<RoleRoute roles={["propietario", "gerente"]}><UsuariosPage /></RoleRoute>} />
+          <Route path="catalogo" element={<RoleRoute roles={["supervisor", "cajero", "mozo"]}><CatalogPage /></RoleRoute>} />
+          <Route path="mesas" element={<RoleRoute roles={["supervisor", "mozo"]}><MesasPage /></RoleRoute>} />
+          <Route path="pedidos" element={<RoleRoute roles={["supervisor", "mozo", "cajero"]}><PedidosPage /></RoleRoute>} />
+          <Route path="comandas" element={<RoleRoute roles={["supervisor", "mozo", "cocina", "barra"]}><ComandasPage /></RoleRoute>} />
+          <Route path="caja" element={<RoleRoute roles={["supervisor", "cajero"]}><CajaPage /></RoleRoute>} />
+          <Route path="reportes" element={<RoleRoute roles={["supervisor", "cajero"]}><ReportesPage /></RoleRoute>} />
+          <Route path="usuarios" element={<RoleRoute roles={["supervisor"]}><UsuariosPage /></RoleRoute>} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -6,14 +6,8 @@ from django.db import models, transaction
 
 
 class CodigoRol(models.TextChoices):
-    PROPIETARIO = "propietario", "Propietario"
-    GERENTE = "gerente", "Gerente"
     SUPERVISOR = "supervisor", "Supervisor"
     CAJERO = "cajero", "Cajero"
-    ALMACENERO = "almacenero", "Almacenero"
-    COMPRAS = "compras", "Compras"
-    CONTADOR = "contador", "Contador"
-    AUDITOR = "auditor", "Auditor"
     MOZO = "mozo", "Mozo"
     COCINA = "cocina", "Cocina"
     BARRA = "barra", "Barra"
@@ -33,7 +27,7 @@ class Usuario(AbstractUser):
 
     objects = UsuarioManager()
 
-    SOLO_LECTURA = {CodigoRol.CONTADOR, CodigoRol.AUDITOR}
+    SOLO_LECTURA = set()
     APPS_FUNCIONALES = {"catalogo", "operacion", "pedidos", "comandas", "caja", "auditoria"}
 
     def get_user_permissions(self, obj=None):

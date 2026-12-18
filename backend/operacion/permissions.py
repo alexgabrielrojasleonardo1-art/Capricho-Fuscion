@@ -6,19 +6,13 @@ class OperacionRolePermissions(RoleModelPermissions):
     """Aplica la matriz por modelo y deja las operaciones del Mozo bajo alcance de fila."""
 
     READ_ROLES = {
-        CodigoRol.PROPIETARIO,
-        CodigoRol.GERENTE,
         CodigoRol.SUPERVISOR,
         CodigoRol.MOZO,
-        CodigoRol.CONTADOR,
-        CodigoRol.AUDITOR,
     }
     TABLE_ADMIN_ROLES = {
-        CodigoRol.PROPIETARIO,
-        CodigoRol.GERENTE,
         CodigoRol.SUPERVISOR,
     }
-    ATTENTION_CANCEL_ROLES = {CodigoRol.PROPIETARIO, CodigoRol.GERENTE}
+    ATTENTION_CANCEL_ROLES = {CodigoRol.SUPERVISOR}
 
     @staticmethod
     def _active_roles(user):

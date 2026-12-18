@@ -104,34 +104,28 @@ class OperacionAPITests(TestCase):
             403,
         )
 
-    def test_propietario_y_gerente_operan_sin_ser_superusuarios(self):
-        for code in (CodigoRol.PROPIETARIO, CodigoRol.GERENTE):
-            with self.subTest(role=code):
-                actor = self.user_with_role(
-                    code, "view_mesa", "add_mesa", "change_mesa", "change_mesa_state",
-                    "view_atencion", "add_atencion", "start_assigned_attention", "cancel_attention",
-                )
-                self.assertFalse(actor.is_superuser)
-                self.api_as(actor)
-                response = self.client.post(
-                    "/api/operacion/mesas/", {"numero": 100 + self.user_number, "capacidad": 2}, format="json"
-                )
-                self.assertEqual(response.status_code, 201, response.data)
+    def test_supervisor_opera_sin_ser_superusuario(self):
+        actor = self.user_with_role(
+            CodigoRol.SUPERVISOR, "view_mesa", "add_mesa", "change_mesa", "change_mesa_state",
+            "view_atencion", "add_atencion", "start_assigned_attention", "cancel_attention",
+        )
+        self.assertFalse(actor.is_superuser)
+        self.api_as(actor)
+        response = self.client.post(
+            "/api/operacion/mesas/", {"numero": 100 + self.user_number, "capacidad": 2}, format="json"
+        )
+        self.assertEqual(response.status_code, 201, response.data)
 
-    def test_contador_y_auditor_consultan_sin_poder_modificar(self):
+    def test_cajero_no_puede_operar_mesas(self):
         mesa_id = self.create_table()
         self.assign_waiter(mesa_id)
-        for code in (CodigoRol.CONTADOR, CodigoRol.AUDITOR):
-            with self.subTest(role=code):
-                actor = self.user_with_role(
-                    code, "view_mesa", "view_atencion", "change_mesa", "change_mesa_state"
-                )
-                self.api_as(actor)
-                self.assertEqual(self.client.get("/api/operacion/mesas/").status_code, 200)
-                response = self.client.patch(
-                    f"/api/operacion/mesas/{mesa_id}/", {"capacidad": 10}, format="json"
-                )
-                self.assertEqual(response.status_code, 403)
+        actor = self.user_with_role(CodigoRol.CAJERO, "view_mesa", "view_atencion")
+        self.api_as(actor)
+        self.assertEqual(self.client.get("/api/operacion/mesas/").status_code, 403)
+        response = self.client.patch(
+            f"/api/operacion/mesas/{mesa_id}/", {"capacidad": 10}, format="json"
+        )
+        self.assertEqual(response.status_code, 403)
 
     def test_no_se_puede_borrar_mesa_por_api_ni_queryset(self):
         mesa_id = self.create_table()
@@ -185,7 +179,7 @@ class OperacionAPITests(TestCase):
         self.api_as(self.mozo)
         response = self.client.post(f"/api/operacion/mesas/{mesa_id}/iniciar-atencion/", {}, format="json")
         atencion_id = response.data["id"]
-        owner = self.user_with_role(CodigoRol.PROPIETARIO, "view_atencion", "cancel_attention")
+        owner = self.user_with_role(CodigoRol.SUPERVISOR, "view_atencion", "cancel_attention")
         self.api_as(owner)
         response = self.client.post(f"/api/operacion/atenciones/{atencion_id}/anular/", {}, format="json")
         self.assertEqual(response.status_code, 200, response.data)

@@ -153,7 +153,7 @@ def avanzar_comanda(*, actor, comanda_id, estado):
     except (Comanda.DoesNotExist, Pedido.DoesNotExist) as exc:
         raise ValidationError({"comanda": "La comanda no existe."}) from exc
     roles = set(actor.roles_asignados.filter(activo=True).values_list("rol__codigo", flat=True))
-    admin_roles = {CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.SUPERVISOR}
+    admin_roles = {CodigoRol.SUPERVISOR}
     if CodigoRol.MOZO in roles and not (admin_roles & roles) and pedido.atencion.mozo_id != actor.pk:
         raise PermissionDenied("La comanda está fuera del alcance de este Mozo.")
     station_roles = {CodigoRol.COCINA, CodigoRol.BARRA} & roles
@@ -194,10 +194,10 @@ def entregar_comanda(*, actor, comanda_id):
     except (Comanda.DoesNotExist, Pedido.DoesNotExist) as exc:
         raise ValidationError({"comanda": "La comanda no existe."}) from exc
     roles = set(actor.roles_asignados.filter(activo=True).values_list("rol__codigo", flat=True))
-    admin_roles = {CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.SUPERVISOR}
+    admin_roles = {CodigoRol.SUPERVISOR}
     if CodigoRol.MOZO in roles and not (admin_roles & roles) and pedido.atencion.mozo_id != actor.pk:
         raise PermissionDenied("La comanda está fuera del alcance de este Mozo.")
-    if not ({CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.SUPERVISOR, CodigoRol.MOZO} & roles):
+    if not ({CodigoRol.SUPERVISOR, CodigoRol.MOZO} & roles):
         raise PermissionDenied("El usuario no tiene un rol autorizado para entregar comandas.")
     if comanda.estado != EstadoComanda.LISTA:
         raise ConflictError("Sólo se entrega una comanda LISTA.")

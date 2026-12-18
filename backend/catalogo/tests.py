@@ -123,9 +123,9 @@ class CatalogoAPITests(TestCase):
         }, format="json")
         self.assertEqual(response.status_code, 400)
 
-    def test_propietario_puede_operar_catalogo_por_rol(self):
+    def test_supervisor_puede_operar_catalogo_por_rol(self):
         user = self.user_for_role(
-            CodigoRol.PROPIETARIO,
+            CodigoRol.SUPERVISOR,
             "view_categoria", "add_categoria", "change_categoria",
             "view_producto", "add_producto", "change_producto",
         )
@@ -134,17 +134,11 @@ class CatalogoAPITests(TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(self.client.get("/api/catalogo/categorias/").status_code, 200)
 
-    def test_contador_y_auditor_son_solo_lectura_incluso_con_permisos_excesivos(self):
-        excessive_permissions = (
-            "view_categoria", "add_categoria", "change_categoria",
-            "view_producto", "add_producto", "change_producto",
+    def test_cajero_no_puede_escribir_en_catalogo(self):
+        user = self.user_for_role(CodigoRol.CAJERO, "view_categoria", "view_producto")
+        self.client.force_authenticate(user)
+        self.assertEqual(self.client.get("/api/catalogo/categorias/").status_code, 200)
+        response = self.client.post(
+            "/api/catalogo/categorias/", {"nombre": "cajero-no-escritura"}, format="json"
         )
-        for code in (CodigoRol.CONTADOR, CodigoRol.AUDITOR):
-            with self.subTest(role=code):
-                user = self.user_for_role(code, *excessive_permissions)
-                self.client.force_authenticate(user)
-                self.assertEqual(self.client.get("/api/catalogo/categorias/").status_code, 200)
-                response = self.client.post(
-                    "/api/catalogo/categorias/", {"nombre": f"{code}-no-escritura"}, format="json"
-                )
-                self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 403)

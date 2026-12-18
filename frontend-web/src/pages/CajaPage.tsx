@@ -13,7 +13,7 @@ function idempotencyKey() {
 
 export function CajaPage() {
   const { hasAnyRole } = useAuth();
-  const canWrite = hasAnyRole("propietario", "gerente", "cajero");
+  const canWrite = hasAnyRole("supervisor", "cajero");
   const [cashbox, setCashbox] = useState<Caja | null>(null);
   const [balances, setBalances] = useState<SaldoAtencion[]>([]);
   const [payments, setPayments] = useState<Pago[]>([]);

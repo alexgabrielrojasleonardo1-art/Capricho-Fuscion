@@ -7,7 +7,7 @@ import { useAuth } from "../auth/AuthContext";
 
 export function UsuariosPage() {
   const { user: currentUser, hasAnyRole } = useAuth();
-  const canManage = hasAnyRole("propietario", "gerente");
+  const canManage = hasAnyRole("supervisor");
   const [users, setUsers] = useState<UsuarioAdmin[]>([]);
   const [roles, setRoles] = useState<RolItem[]>([]);
   const [loading, setLoading] = useState(true);

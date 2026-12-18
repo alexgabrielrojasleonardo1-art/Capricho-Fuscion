@@ -30,7 +30,7 @@ class ComandaViewSet(ScopedRoleQuerysetMixin, viewsets.ReadOnlyModelViewSet):
 
     def role_queryset_scope(self, user, queryset):
         roles = self._roles(user)
-        if roles & {CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.SUPERVISOR}:
+        if CodigoRol.SUPERVISOR in roles:
             return queryset
         scope = Q(pk__in=[])
         if CodigoRol.MOZO in roles:
@@ -44,7 +44,7 @@ class ComandaViewSet(ScopedRoleQuerysetMixin, viewsets.ReadOnlyModelViewSet):
 
     def role_object_scope(self, user, obj):
         roles = self._roles(user)
-        if roles & {CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.SUPERVISOR}:
+        if CodigoRol.SUPERVISOR in roles:
             return True
         if CodigoRol.MOZO in roles and obj.pedido.atencion.mozo_id == user.pk:
             return True

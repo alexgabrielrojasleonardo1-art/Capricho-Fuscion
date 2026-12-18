@@ -49,33 +49,16 @@ class RolModelTests(SimpleTestCase):
     def test_incluye_los_roles_iniciales_acordados(self):
         self.assertEqual(
             {label for _codigo, label in CodigoRol.choices},
-            {
-                "Propietario", "Gerente", "Supervisor", "Cajero", "Almacenero",
-                "Compras", "Contador", "Auditor", "Mozo", "Cocina", "Barra",
-            },
+            {"Supervisor", "Cajero", "Mozo", "Cocina", "Barra"},
         )
 
     def test_rol_usa_permisos_django(self):
         self.assertEqual(Rol._meta.get_field("permisos").remote_field.model._meta.label, "auth.Permission")
 
-    def test_solo_lectura_gana_a_otros_roles_para_contador_y_auditor(self):
-        roles = {CodigoRol.CAJERO, CodigoRol.CONTADOR}
-        self.assertTrue(Usuario.permiso_bloqueado_por_rol("caja.change_cierre", roles))
-        self.assertTrue(Usuario.permiso_bloqueado_por_rol("pedidos.add_pedido", roles))
-        self.assertFalse(Usuario.permiso_bloqueado_por_rol("caja.view_cierre", roles))
-        self.assertFalse(Usuario.permiso_bloqueado_por_rol(
-            "catalogo.change_producto", {CodigoRol.CAJERO}
-        ))
-
-    def test_has_perm_no_permita_escritura_auditor_aunque_tenga_otro_rol(self):
-        user = Usuario(username="trabajador", is_active=True, is_superuser=False)
-        user.pk = 12
-        role_manager = Mock()
-        role_manager.filter.return_value.values_list.return_value = ["auditor", "cajero"]
-        with patch.object(Usuario, "roles_asignados", role_manager):
-            with patch("django.contrib.auth.models.PermissionsMixin.has_perm", return_value=True):
-                self.assertFalse(user.has_perm("caja.change_cierre"))
-                self.assertTrue(user.has_perm("caja.view_cierre"))
+    def test_cajero_no_bloqueado_para_escritura_en_caja(self):
+        roles = {CodigoRol.CAJERO}
+        self.assertFalse(Usuario.permiso_bloqueado_por_rol("caja.change_cierre", roles))
+        self.assertFalse(Usuario.permiso_bloqueado_por_rol("catalogo.change_producto", roles))
 
     def test_backend_django_combina_permisos_directos_y_de_rol(self):
         user = Mock(pk=12)
@@ -130,10 +113,10 @@ class RolePermissionPolicyTests(SimpleTestCase):
     def permission(app_label, codename):
         return SimpleNamespace(content_type=SimpleNamespace(app_label=app_label), codename=codename)
 
-    def test_propietario_puede_recibir_permisos_funcionales_sin_superusuario(self):
-        Command.validate_permission("propietario", self.permission("caja", "change_cierre"))
-        Command.validate_permission("propietario", self.permission("caja", "cancel_cierre"))
-        Command.validate_permission("propietario", self.permission("operacion", "close_attention"))
+    def test_supervisor_puede_recibir_permisos_funcionales_sin_superusuario(self):
+        Command.validate_permission("supervisor", self.permission("caja", "change_cierre"))
+        Command.validate_permission("supervisor", self.permission("caja", "cancel_cierre"))
+        Command.validate_permission("supervisor", self.permission("operacion", "close_attention"))
 
     def test_mozo_recibe_solo_permisos_de_inicio_y_consulta_en_operacion(self):
         Command.validate_permission("mozo", self.permission("operacion", "start_assigned_attention"))
@@ -153,16 +136,14 @@ class RolePermissionPolicyTests(SimpleTestCase):
         with self.assertRaises(CommandError):
             Command.validate_permission("cajero", self.permission("operacion", "change_atencion"))
 
-    def test_contador_y_auditor_solo_reciben_consulta(self):
-        for role_code in ("contador", "auditor"):
-            with self.subTest(role=role_code):
-                Command.validate_permission(role_code, self.permission("caja", "view_cierre"))
-                with self.assertRaises(CommandError):
-                    Command.validate_permission(role_code, self.permission("caja", "change_cierre"))
+    def test_cajero_solo_consulta_catalogo_y_pedidos(self):
+        Command.validate_permission("cajero", self.permission("catalogo", "view_producto"))
+        with self.assertRaises(CommandError):
+            Command.validate_permission("cajero", self.permission("catalogo", "change_producto"))
 
     def test_no_se_asignan_permisos_de_eliminacion_fisica(self):
         with self.assertRaises(CommandError):
-            Command.validate_permission("propietario", self.permission("caja", "delete_cierre"))
+            Command.validate_permission("supervisor", self.permission("caja", "delete_cierre"))
 
     def test_cocina_y_barra_solo_reciben_permisos_de_su_flujo_filtrado(self):
         for role_code in ("cocina", "barra"):
@@ -172,12 +153,11 @@ class RolePermissionPolicyTests(SimpleTestCase):
                 with self.assertRaises(CommandError):
                     Command.validate_permission(role_code, self.permission("comandas", "change_comanda"))
 
-    def test_asignacion_de_roles_se_delega_solo_a_propietario_y_gerente(self):
+    def test_asignacion_de_roles_se_delega_solo_a_supervisor(self):
         permission = self.permission("usuarios", "assign_user_roles")
-        Command.validate_permission("propietario", permission)
-        Command.validate_permission("gerente", permission)
+        Command.validate_permission("supervisor", permission)
         with self.assertRaises(CommandError):
-            Command.validate_permission("supervisor", permission)
+            Command.validate_permission("cajero", permission)
 
 
 class RoleModelAPIPermissionTests(SimpleTestCase):
@@ -259,8 +239,8 @@ class SeedRolePermissionsTests(TestCase):
         cashier = Rol.objects.get(codigo=CodigoRol.CAJERO)
         self.assertTrue(cashier.permisos.filter(codename="add_pago").exists())
         self.assertFalse(cashier.permisos.filter(content_type__app_label="operacion").exists())
-        owner = Rol.objects.get(codigo=CodigoRol.PROPIETARIO)
-        self.assertTrue(owner.permisos.filter(codename="assign_user_roles").exists())
+        supervisor = Rol.objects.get(codigo=CodigoRol.SUPERVISOR)
+        self.assertTrue(supervisor.permisos.filter(codename="assign_user_roles").exists())
 
 
 class UsuarioAdminAPITests(TestCase):
@@ -270,7 +250,7 @@ class UsuarioAdminAPITests(TestCase):
         self.client = APIClient()
         self.superuser = Usuario.objects.create_superuser("admin_tech", "admin@capricho.local", "AdminPass123!")
         self.owner = Usuario.objects.create_user("owner_api", "owner@capricho.local", "OwnerPass123!")
-        self.owner_role = Rol.objects.get(codigo=CodigoRol.PROPIETARIO)
+        self.owner_role = Rol.objects.get(codigo=CodigoRol.SUPERVISOR)
         self.mozo_role = Rol.objects.get(codigo=CodigoRol.MOZO)
         UsuarioRol.asignar(actor=self.superuser, usuario=self.owner, rol=self.owner_role)
 

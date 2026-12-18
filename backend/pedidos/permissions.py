@@ -6,11 +6,11 @@ class PedidoPermissions(RoleModelPermissions):
     """La API operativa no concede a Cajero acceso general de escritura a Pedidos."""
 
     READ_ROLES = {
-        CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.SUPERVISOR,
-        CodigoRol.MOZO, CodigoRol.CAJERO, CodigoRol.CONTADOR, CodigoRol.AUDITOR,
+        CodigoRol.SUPERVISOR,
+        CodigoRol.MOZO, CodigoRol.CAJERO,
     }
-    WRITE_ROLES = {CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.SUPERVISOR, CodigoRol.MOZO}
-    CANCEL_ROLES = {CodigoRol.PROPIETARIO, CodigoRol.GERENTE, CodigoRol.SUPERVISOR, CodigoRol.MOZO}
+    WRITE_ROLES = {CodigoRol.SUPERVISOR, CodigoRol.MOZO}
+    CANCEL_ROLES = {CodigoRol.SUPERVISOR, CodigoRol.MOZO}
 
     @staticmethod
     def _roles(user):
