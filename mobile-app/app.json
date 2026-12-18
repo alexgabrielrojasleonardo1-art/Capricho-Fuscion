@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Capricho Fuscion",
+    "slug": "capricho-fuscion",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.caprichofuscion.app",
+      "permissions": []
+    },
+    "plugins": ["expo-secure-store"]
+  }
+}
