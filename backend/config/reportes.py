@@ -75,10 +75,13 @@ class ResumenReportesView(APIView):
             .exclude(pedido__estado__in=(EstadoPedido.ANULADO, EstadoPedido.PENDIENTE_APROBACION))
             .values("nombre_producto")
             .annotate(
-                cantidad=Sum("cantidad"),
-                total=Sum(F("cantidad") * F("precio_unitario"), output_field=DecimalField(max_digits=12, decimal_places=2)),
+                cantidad_vendida=Sum("cantidad"),
+                total=Sum(
+                    F("cantidad") * (F("precio_unitario") + F("precio_adicional")),
+                    output_field=DecimalField(max_digits=12, decimal_places=2),
+                ),
             )
-            .order_by("-cantidad", "nombre_producto")[:10]
+            .order_by("-cantidad_vendida", "nombre_producto")[:10]
         )
 
         comandas_por_estacion = list(
@@ -112,7 +115,7 @@ class ResumenReportesView(APIView):
             ],
             "pedidos_por_estado": pedidos_por_estado,
             "top_productos": [
-                {"nombre_producto": row["nombre_producto"], "cantidad": row["cantidad"], "total": str(row["total"])}
+                {"nombre_producto": row["nombre_producto"], "cantidad": row["cantidad_vendida"], "total": str(row["total"])}
                 for row in top_productos
             ],
             "comandas_por_estacion": [
