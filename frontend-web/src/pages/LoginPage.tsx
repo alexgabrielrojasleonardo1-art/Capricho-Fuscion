@@ -58,7 +58,7 @@ export function LoginPage() {
             {!submitting && <ArrowRight size={17} />}
           </button>
         </form>
-        <div className="login-footnote">Acceso protegido · Las acciones dependen de tu rol</div>
+        <div className="login-footnote">Acceso protegido · API: {import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api"}</div>
       </section>
       <div className="login-footer">CAPRICHO FUSCION <span>·</span> SISTEMA OPERATIVO</div>
     </main>
