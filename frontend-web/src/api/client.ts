@@ -1,4 +1,5 @@
-const API_BASE = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api").replace(/\/$/, "");
+const rawApiBase = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api").trim().replace(/\/$/, "");
+const API_BASE = rawApiBase.endsWith("/api") ? rawApiBase : `${rawApiBase}/api`;
 
 export class ApiError extends Error {
   constructor(public status: number, public body: unknown) {
