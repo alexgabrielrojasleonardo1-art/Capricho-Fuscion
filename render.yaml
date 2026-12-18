@@ -24,7 +24,7 @@ services:
       - key: SUPABASE_DB_HOST
         sync: false
       - key: SUPABASE_DB_PORT
-        value: "5432"
+        value: "6543"
       - key: SUPABASE_DB_NAME
         value: postgres
       - key: SUPABASE_DB_USER

@@ -71,14 +71,17 @@ if DATABASE_TARGET not in {"local", "supabase"}:
     raise ValueError("DATABASE_TARGET debe ser 'local' o 'supabase'.")
 
 DATABASE_PREFIX = DATABASE_TARGET.upper()
+DB_CONN_MAX_AGE = int(os.getenv("DB_CONN_MAX_AGE", "0" if DATABASE_TARGET == "supabase" else "60"))
 DATABASES = {"default": {
     "ENGINE": "django.db.backends.postgresql",
     "NAME": os.getenv(f"{DATABASE_PREFIX}_DB_NAME", "capricho_fusion" if DATABASE_TARGET == "local" else "postgres"),
     "USER": os.getenv(f"{DATABASE_PREFIX}_DB_USER", "postgres" if DATABASE_TARGET == "local" else ""),
     "PASSWORD": os.getenv(f"{DATABASE_PREFIX}_DB_PASSWORD", ""),
     "HOST": os.getenv(f"{DATABASE_PREFIX}_DB_HOST", "127.0.0.1" if DATABASE_TARGET == "local" else ""),
-    "PORT": os.getenv(f"{DATABASE_PREFIX}_DB_PORT", "5432"),
-    "CONN_MAX_AGE": 60,
+    "PORT": os.getenv(f"{DATABASE_PREFIX}_DB_PORT", "6543" if DATABASE_TARGET == "supabase" else "5432"),
+    "CONN_MAX_AGE": DB_CONN_MAX_AGE,
+    "CONN_HEALTH_CHECKS": DB_CONN_MAX_AGE > 0,
+    "DISABLE_SERVER_SIDE_CURSORS": DATABASE_TARGET == "supabase",
     "OPTIONS": {"sslmode": "require"} if DATABASE_TARGET == "supabase" else {},
 }}
 
