@@ -294,3 +294,19 @@ class UsuarioAdminAPITests(TestCase):
             "password": "OtroPass123!",
         }, format="json")
         self.assertEqual(res.status_code, 403)
+
+
+class SeedSupervisorCommandTests(TestCase):
+    def test_seed_supervisor_crea_supervisor_sin_superusuario_y_es_idempotente(self):
+        call_command("seed_roles")
+        call_command("seed_role_permissions")
+        with patch.dict("os.environ", {
+            "INITIAL_SUPERVISOR_USERNAME": "sup_prod",
+            "INITIAL_SUPERVISOR_PASSWORD": "SupProdPassword123!",
+        }):
+            call_command("seed_supervisor")
+            call_command("seed_supervisor")
+        user = Usuario.objects.get(username="sup_prod")
+        self.assertFalse(user.is_superuser)
+        self.assertTrue(user.roles_asignados.filter(rol__codigo=CodigoRol.SUPERVISOR, activo=True).exists())
+        self.assertEqual(Usuario.objects.filter(username="sup_prod").count(), 1)

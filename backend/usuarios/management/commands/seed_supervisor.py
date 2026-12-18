@@ -33,7 +33,7 @@ class Command(BaseCommand):
                 asignado_por=actor,
                 activo=True,
             )
-            asignacion._actor_autorizado = actor
+            asignacion._bootstrap_inicial = True
             asignacion.save(force_insert=True)
             self.stdout.write(self.style.SUCCESS(f"Supervisor inicial '{username}' creado con rol Supervisor."))
             return
@@ -48,12 +48,12 @@ class Command(BaseCommand):
                     asignado_por=actor,
                     activo=True,
                 )
-                asignacion._actor_autorizado = actor
+                asignacion._bootstrap_inicial = True
                 asignacion.save(force_insert=True)
             else:
                 asignacion.activo = True
                 asignacion.asignado_por = actor
-                asignacion._actor_autorizado = actor
+                asignacion._bootstrap_inicial = True
                 asignacion.save(update_fields=("activo", "asignado_por"))
             self.stdout.write(self.style.SUCCESS(f"Rol Supervisor asignado a '{username}'."))
         else:

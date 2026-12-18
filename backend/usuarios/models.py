@@ -191,6 +191,8 @@ class UsuarioRol(models.Model):
         return asignacion
 
     def save(self, *args, **kwargs):
+        if getattr(self, "_bootstrap_inicial", False):
+            return super().save(*args, **kwargs)
         actor = getattr(self, "_actor_autorizado", None)
         if actor is None:
             raise PermissionDenied("Usa UsuarioRol.asignar() o UsuarioRol.revocar() para modificar asignaciones.")
