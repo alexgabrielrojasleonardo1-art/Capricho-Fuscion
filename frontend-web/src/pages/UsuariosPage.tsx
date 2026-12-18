@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Plus, RefreshCw, Shield, UserCheck, UserX, X } from "lucide-react";
+import { KeyRound, Plus, RefreshCw, Shield, UserCheck, UserX, X } from "lucide-react";
 import { ApiError, apiList, apiRequest, jsonBody } from "../api/client";
 import type { RolItem, UsuarioAdmin } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
@@ -74,6 +74,21 @@ export function UsuariosPage() {
       });
       setSuccess(item.is_active ? `Usuario ${item.username} desactivado.` : `Usuario ${item.username} activado.`);
       await load();
+    } catch (reason) {
+      setError(messageFor(reason));
+    }
+  }
+
+  async function resetPassword(item: UsuarioAdmin) {
+    const nextPassword = window.prompt(`Nueva contraseña para ${item.username} (mínimo 8 caracteres):`);
+    if (!nextPassword) return;
+    setError(""); setSuccess("");
+    try {
+      await apiRequest(`/usuarios/usuarios/${item.id}/restablecer-password/`, {
+        method: "POST",
+        body: jsonBody({ password: nextPassword }),
+      });
+      setSuccess(`Contraseña de ${item.username} actualizada.`);
     } catch (reason) {
       setError(messageFor(reason));
     }
@@ -218,13 +233,21 @@ export function UsuariosPage() {
                     )}
                     {canManage && (
                       <td>
-                        <button
-                          className="button button-secondary button-small"
-                          disabled={isSelf}
-                          onClick={() => void toggleActive(item)}
-                        >
-                          {item.is_active ? <><UserX size={12} /> Desactivar</> : <><UserCheck size={12} /> Activar</>}
-                        </button>
+                        <div className="row-actions">
+                          <button
+                            className="button button-secondary button-small"
+                            disabled={isSelf}
+                            onClick={() => void toggleActive(item)}
+                          >
+                            {item.is_active ? <><UserX size={12} /> Desactivar</> : <><UserCheck size={12} /> Activar</>}
+                          </button>
+                          <button
+                            className="button button-secondary button-small"
+                            onClick={() => void resetPassword(item)}
+                          >
+                            <KeyRound size={12} /> Clave
+                          </button>
+                        </div>
                       </td>
                     )}
                   </tr>

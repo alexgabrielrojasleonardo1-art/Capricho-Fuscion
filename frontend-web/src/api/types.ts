@@ -62,6 +62,7 @@ export type Mesa = {
   estado: "DISPONIBLE" | "OCUPADA" | "RESERVADA" | "LIMPIEZA" | "FUERA_SERVICIO";
   mozo_asignado: number | null;
   mozo_asignado_nombre: string | null;
+  qr_token: string;
 };
 
 export type Atencion = {

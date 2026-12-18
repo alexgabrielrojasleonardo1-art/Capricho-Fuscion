@@ -80,3 +80,11 @@ class UsuarioUpdateSerializer(serializers.ModelSerializer):
 
 class AsignarRolInputSerializer(serializers.Serializer):
     rol_id = serializers.IntegerField(min_value=1)
+
+
+class ResetPasswordInputSerializer(serializers.Serializer):
+    password = serializers.CharField(write_only=True, min_length=8)
+
+    def validate_password(self, value):
+        validate_password(value)
+        return value

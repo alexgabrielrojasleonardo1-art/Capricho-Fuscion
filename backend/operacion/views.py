@@ -1,3 +1,5 @@
+import uuid
+
 from django.contrib.auth import get_user_model
 from django.shortcuts import get_object_or_404
 from rest_framework import status, viewsets
@@ -30,6 +32,7 @@ class MesaViewSet(ScopedRoleQuerysetMixin, viewsets.ModelViewSet):
         "iniciar_atencion": "operacion.start_assigned_attention",
         "asignar_mozo": "operacion.change_mesa",
         "transicionar": "operacion.change_mesa_state",
+        "regenerar_qr": "operacion.change_mesa",
     }
 
     def role_queryset_scope(self, user, queryset):
@@ -88,6 +91,20 @@ class MesaViewSet(ScopedRoleQuerysetMixin, viewsets.ModelViewSet):
             actor=request.user,
             mesa_id=pk,
             estado=serializer.validated_data["estado"],
+        )
+        return Response(self.get_serializer(mesa).data)
+
+    @action(detail=True, methods=("post",), url_path="regenerar-qr")
+    def regenerar_qr(self, request, pk=None):
+        mesa = self.get_object()
+        mesa.qr_token = uuid.uuid4()
+        mesa.save(update_fields=("qr_token", "actualizada_en"))
+        registrar_evento(
+            actor=request.user,
+            entidad="operacion.Mesa",
+            objeto_id=mesa.pk,
+            accion="regenerar_qr",
+            despues={"numero": mesa.numero},
         )
         return Response(self.get_serializer(mesa).data)
 
