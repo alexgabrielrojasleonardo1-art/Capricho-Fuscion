@@ -6,7 +6,7 @@ Sistema integral de gestión operativa para restaurante con arquitectura central
 ![DRF](https://img.shields.io/badge/DRF-3.16-A30000?style=flat-square)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-336791?style=flat-square&logo=postgresql&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Expo](https://img.shields.io/badge/React_Native-Expo-000020?style=flat-square&logo=expo&logoColor=white)
 ![Channels](https://img.shields.io/badge/WebSockets-Django_Channels-0C4B33?style=flat-square)
 
