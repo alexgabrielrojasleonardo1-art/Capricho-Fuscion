@@ -1,5 +1,7 @@
 # Especificación funcional: Flujo Operación → Pedidos
 
+> **Nota de actualización:** La implementación definitiva del sistema utiliza exclusivamente los **5 roles oficiales** (`Supervisor`, `Cajero`, `Mozo`, `Cocina`, `Barra`), donde `Supervisor` concentra las funciones administrativas asignadas originalmente a `Propietario/Gerente`. Véase [usuarios-roles-permisos.md](usuarios-roles-permisos.md).
+
 **Convenciones:** **[ACORDADO]** indica decisión expresa; **[DERIVADO]**, requisito operativo que necesita aprobación de detalle; **[PENDIENTE]**, decisión ausente. No se hallaron historias originales; las siguientes son propuestas derivadas. Comandas y Caja aparecen sólo como fronteras del flujo: no se especifican ni implementan aquí.
 
 ## 1. Objetivo y alcance

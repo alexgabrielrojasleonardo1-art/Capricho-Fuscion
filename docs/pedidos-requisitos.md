@@ -1,5 +1,7 @@
 # Especificación funcional: Pedidos
 
+> **Nota de actualización:** La implementación definitiva del sistema utiliza exclusivamente los **5 roles oficiales** (`Supervisor`, `Cajero`, `Mozo`, `Cocina`, `Barra`), donde `Supervisor` concentra las funciones administrativas asignadas originalmente a `Propietario/Gerente`. Véase [usuarios-roles-permisos.md](usuarios-roles-permisos.md).
+
 **Convenciones:** **[ACORDADO]** indica una decisión expresa del proyecto; **[DERIVADO]**, un criterio verificable que requiere aprobación de detalle; **[PENDIENTE]**, un dato ausente que no se debe asumir. No se encontraron historias originales; las HUs siguientes trasladan el alcance aprobado y no son decisiones previas.
 
 ## 1. Objetivo y alcance

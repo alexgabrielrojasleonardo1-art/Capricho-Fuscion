@@ -6,7 +6,7 @@ La topología usa un único backend Django/ASGI, Supabase PostgreSQL, Redis comp
 
 Crear el servicio desde el Blueprint. Configurar en el panel del servicio las variables `SUPABASE_DB_HOST`, `SUPABASE_DB_PORT`, `SUPABASE_DB_NAME`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD`, `REDIS_URL`, `CORS_ALLOWED_ORIGINS` y `CSRF_TRUSTED_ORIGINS`. El Blueprint genera `DJANGO_SECRET_KEY`; revisar el host permitido de Render y mantener `DJANGO_DEBUG=False`, HTTPS y PostgreSQL.
 
-El arranque aplica migraciones pendientes, registra los roles y completa la matriz con `seed_role_permissions`, de forma aditiva e idempotente. Crear por separado el superusuario técnico controlado; el rol Propietario no lo sustituye.
+El arranque aplica migraciones pendientes, registra los 5 roles definitivos, completa la matriz con `seed_role_permissions` y crea el Supervisor inicial con `seed_supervisor` (si `INITIAL_SUPERVISOR_USERNAME` e `INITIAL_SUPERVISOR_PASSWORD` están definidos), de forma aditiva e idempotente. Crear por separado el superusuario técnico controlado si se requiere; el rol Supervisor no lo sustituye.
 
 ## Vercel
 

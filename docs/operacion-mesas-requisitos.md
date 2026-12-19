@@ -1,5 +1,7 @@
 # Especificación funcional: Operación y Mesas
 
+> **Nota de actualización:** La implementación definitiva del sistema utiliza exclusivamente los **5 roles oficiales** (`Supervisor`, `Cajero`, `Mozo`, `Cocina`, `Barra`), donde `Supervisor` concentra las funciones administrativas asignadas originalmente a `Propietario/Gerente`. Véase [usuarios-roles-permisos.md](usuarios-roles-permisos.md).
+
 **Convenciones:** **[ACORDADO]** indica una decisión expresa del proyecto; **[DERIVADO]**, un requisito verificable que necesita aprobación de detalle; **[PENDIENTE]**, una decisión ausente. Las historias y criterios son propuestas: no hay historias originales documentadas.
 
 ## 1. Objetivo y alcance
