@@ -65,7 +65,7 @@ flowchart LR
 | **Backend API y WebSockets** | `backend/` | Django 5.2, DRF, Channels, Uvicorn, SimpleJWT | [capricho-fuscion-api.onrender.com](https://capricho-fuscion-api.onrender.com/health/) |
 | **Panel Web Administrativo** | `frontend-web/` | React 19, TypeScript, Vite, Tailwind CSS | [capricho-fuscion.vercel.app](https://capricho-fuscion.vercel.app) |
 | **Carta QR Pública** | `carta-qr/` | React 19, TypeScript, Vite | [capricho-fusion-carta-qr.vercel.app](https://capricho-fusion-carta-qr.vercel.app) |
-| **Aplicación Móvil Android** | `mobile-app/` | React Native, Expo, Expo SecureStore | Compilación APK vía Expo EAS |
+| **Aplicación Móvil Android** | `mobile-app/` | React Native, Expo, Expo SecureStore | [Compilación APK vía Expo EAS](https://expo.dev/accounts/capricho-fusion/projects/capricho-fusion/builds/43f25050-e3c4-46ec-a38c-dfb986ba9fd9) |
 
 ---
 
